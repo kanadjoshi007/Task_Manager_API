@@ -31,10 +31,9 @@ public class JwtUtils {
 
                 Ex.
                 {
-                  "sub": "user@example.com",  // Username (subject)
+                  "sub": "username",  // Username (subject)
                   "iat": 1712345678,          // Issued-at timestamp
                   "exp": 1712359278,          // Expiration time
-                  "role": "admin"             // Custom claim
                 }
              */
     }

@@ -1,4 +1,4 @@
-package org.task.manager.auth;
+package org.task.manager.dtos;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

@@ -1,4 +1,4 @@
-package org.task.manager.auth;
+package org.task.manager.dtos;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.task.manager.model.Role;
+import org.task.manager.enums.Role;
 
 @Data
 @Builder
@@ -28,7 +28,16 @@ public class RegisterRequest {
     private String password;
 
     @Builder.Default
-    private Role role = Role.USER;
+    private Role role = Role.ROLE_USER;
+
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
 
     public String getUsername() {
         return username;

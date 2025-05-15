@@ -1,4 +1,4 @@
-package org.task.manager.controller;
+package org.task.manager.controllers;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;

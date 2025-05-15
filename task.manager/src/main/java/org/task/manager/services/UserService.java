@@ -1,17 +1,16 @@
-package org.task.manager.service;
+package org.task.manager.services;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.task.manager.auth.RegisterRequest;
+import org.task.manager.dtos.RegisterRequest;
 import org.task.manager.entity.User;
-import org.task.manager.model.Role;
-import org.task.manager.repository.UserRepository;
+import org.task.manager.enums.Role;
+import org.task.manager.repositories.UserRepository;
 
-import java.util.Collections;
+import java.util.List;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -26,7 +25,7 @@ public class UserService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByEmail(username)
+        return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
@@ -40,7 +39,7 @@ public class UserService implements UserDetailsService {
 
         User user = new User();
 
-        if (request.getRole() == Role.ADMIN) {
+        if (request.getRole() == Role.ROLE_ADMIN) {
             user.setUsername(request.getUsername());
             user.setEmail(request.getEmail());
             user.setRole(request.getRole());
@@ -51,5 +50,14 @@ public class UserService implements UserDetailsService {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
         return userRepository.save(user);
+    }
+
+
+    public List<User> getAllUsers(){
+        return userRepository.findAll();
+    }
+
+    public void deleteUser(Long id){
+        userRepository.deleteById(id);
     }
 }
