@@ -9,10 +9,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.task.manager.enums.Role;
 
-@Data
+
 @Builder
-@AllArgsConstructor
-@NoArgsConstructor
 public class RegisterRequest {
 
     @NotBlank

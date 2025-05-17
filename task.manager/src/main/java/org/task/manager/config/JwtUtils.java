@@ -10,6 +10,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -61,14 +63,20 @@ public class JwtUtils {
 
     }
 
-    private boolean isTokenExpired(String token){
-        return extractExpiration(token).before(new Date());
+
+    public Duration getRemainingValidity(String token) {
+        Instant expiration = extractExpiration(token);
+        Instant now = Instant.now();
+        return Duration.between(now, expiration);
     }
 
-    private Date extractExpiration(String token){
-        return extractClaim(token,Claims::getExpiration);
+    private boolean isTokenExpired(String token) {
+        return extractExpiration(token).isBefore(Instant.now());
     }
 
+    public Instant extractExpiration(String token) {
+        return extractClaim(token, Claims::getExpiration).toInstant();
+    }
     public boolean isTokenValid(String token, UserDetails userDetails){
 
         if(userDetails.getUsername().equals(extractUsername(token)) && !isTokenExpired(token))

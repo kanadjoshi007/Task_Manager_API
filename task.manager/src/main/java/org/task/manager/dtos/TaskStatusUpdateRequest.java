@@ -1,18 +1,22 @@
 package org.task.manager.dtos;
 
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.validation.Constraint;
-import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import org.task.manager.enums.TaskStatus;
+import org.task.manager.validators.ValidTaskStatus;
 
-
-@Data
 public class TaskStatusUpdateRequest {
 
-    @NotBlank
-    @Enumerated(EnumType.STRING)
+    @ValidTaskStatus
     private TaskStatus status;
+
+    public TaskStatusUpdateRequest(TaskStatus status) {
+        this.status = status;
+    }
+
+    public TaskStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(TaskStatus status) {
+        this.status = status;
+    }
 }

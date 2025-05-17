@@ -11,6 +11,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.task.manager.services.JwtTokenBlacklistService;
 import org.task.manager.services.UserService;
 
 @Configuration
@@ -20,11 +21,14 @@ public class SecurityConfig {
     private final JwtUtils jwtUtils;
     private final UserService userDetailsService;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenBlacklistService jwtTokenBlacklistService;
 
-    public SecurityConfig(JwtUtils jwtUtils, UserService userDetailsService, PasswordEncoder passwordEncoder) {
+
+    public SecurityConfig(JwtUtils jwtUtils, UserService userDetailsService, PasswordEncoder passwordEncoder, JwtTokenBlacklistService jwtTokenBlacklistService) {
         this.jwtUtils = jwtUtils;
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
+        this.jwtTokenBlacklistService = jwtTokenBlacklistService;
     }
 
     @Bean
@@ -34,9 +38,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/token").permitAll()
                         .requestMatchers("/api/auth/public/**").permitAll()
+                        .requestMatchers("/api/auth/password/forgot").permitAll()
+                        .requestMatchers("/api/auth/password/reset").permitAll()
                         .requestMatchers("/api/auth/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-//                        .anyRequest().permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
@@ -49,7 +54,7 @@ public class SecurityConfig {
 
     @Bean
     public JwtAuthFilter jwtAuthFilter() {
-        return new JwtAuthFilter(jwtUtils, userDetailsService);
+        return new JwtAuthFilter(jwtUtils, userDetailsService, jwtTokenBlacklistService);
     }
 
     @Bean

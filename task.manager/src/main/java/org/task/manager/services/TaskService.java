@@ -4,68 +4,69 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.juli.logging.Log;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.task.manager.dtos.TaskFilterRequest;
 import org.task.manager.entity.Task;
 import org.task.manager.entity.User;
 import org.task.manager.enums.TaskStatus;
 import org.task.manager.dtos.TaskRequest;
+import org.task.manager.helper.TaskSpecifications;
 import org.task.manager.repositories.TaskRepository;
 import org.task.manager.repositories.UserRepository;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class TaskService {
 
-    private final Log log;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+
+    public TaskService(TaskRepository taskRepository, UserRepository userRepository) {
+        this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
+    }
+
     //Create new task
     @Transactional
     public Task createTask(TaskRequest request, User creator) {
 
-        Task task = Task.builder()
-                .title(request.getTitle())
-                .description(request.getDescription())
-                .status(TaskStatus.TODO)
-                .priority(request.getPriority())
-                .dueDate(request.getDueDate())
-                .creator(creator)
-                .assignee(request.getAssignee())
-                .build();
-
-        //        Task task = new Task();
-        //
-        //        task.setTitle(request.getTitle());
-        //        task.setDescription(request.getDescription());
-        //        task.setStatus(TaskStatus.TODO);
-        //        task.setPriority(request.getPriority());
-        //        task.setDueDate(request.getDueDate());
-        //        task.setUser(creator);
+        Task task = new Task();
+        task.setTitle(request.getTitle());
+        task.setDescription(request.getDescription());
+        task.setStatus(TaskStatus.TODO);
+        task.setPriority(request.getPriority());
+        task.setDueDate(request.getDueDate());
+        task.setCreator(creator);
+        task.setAssignee(request.getAssignee());
 
         return taskRepository.save(task);
     }
 
-    public List<Task> getAllTasks() {
+    public Page<Task> getAllTasks(Pageable pageable) {
+        return taskRepository.findAll(pageable);
+    }
 
-        return taskRepository.findAll();
+    public Page<Task> getFilteredTask(TaskFilterRequest filterRequest, Pageable pageable ){
+
+        Specification<Task> spec = TaskSpecifications.withFilters(filterRequest);
+        return taskRepository.findAll(spec,pageable);
     }
 
     public Task updateStatus(Long id,TaskStatus newStatus){
 
         Task task = taskRepository.findById(id).orElseThrow(()->new RuntimeException("Task not found"));
 
-
         if(!newStatus.equals(task.getStatus()))
         {
-            log.info("Updating task " + id +" status from "+ task.getStatus()+ " to "+newStatus);
             task.setStatus(newStatus);
             return taskRepository.save(task);
         }
         else
         {
-            log.debug("Task "+id +" status already set to " +newStatus);
             return task;
         }
 
@@ -104,7 +105,7 @@ public class TaskService {
 //        task.setAssignee(assignee);
 //        taskRepository.save(task);
 //
-//    }
+//    }e
 
     // Delete the task
     @Transactional
