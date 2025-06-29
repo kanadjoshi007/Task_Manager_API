@@ -45,7 +45,6 @@ public class CommentService {
         comment.setMentionedUserId(mentionedUserIds);
 
         return commentRepository.save(comment);
-
     }
 
     public Set<Long> parseMention(String message){

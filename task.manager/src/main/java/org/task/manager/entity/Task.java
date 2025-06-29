@@ -52,9 +52,6 @@ public class Task {
     @OneToMany(mappedBy = "task",cascade = CascadeType.ALL)
     private List<Comment> comments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "task",cascade = CascadeType.ALL)
-    private List<TaskActivity> activities = new ArrayList<>();
-
     public Task() {
     }
 
